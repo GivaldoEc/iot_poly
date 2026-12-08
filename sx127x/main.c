@@ -38,6 +38,7 @@
 #include "sx127x_netdev.h"
 
 #include "fmt.h"
+#include "checksum/crc16_ccitt.h"
 #include "protocol.h"
 
 #define SX127X_LORA_MSG_QUEUE   (16U)
@@ -580,7 +581,15 @@ static void _event_cb(netdev_t *dev, netdev_event_t event)
             p_message decoded;
             int decode_result = decode_mess(message, len, &decoded);
             if (decode_result == -EBADMSG) {
-                puts("LoRaMesh frame discarded: invalid CRC");
+                size_t body_len = len - PROTOCOL_CRC_SIZE;
+                unsigned int received_crc = ((unsigned int)message[body_len] << 8) |
+                                            message[body_len + 1];
+                unsigned int expected_crc = crc16_ccitt_false_calc(message, body_len);
+                printf("LoRaMesh frame discarded: invalid CRC "
+                       "(received=0x%04X, expected=0x%04X, %" PRIuSIZE " bytes): ",
+                       received_crc, expected_crc, len);
+                print_hex(message, len);
+                puts("");
                 break;
             }
             bool is_mesh = decode_result == 0;
