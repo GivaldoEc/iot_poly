@@ -106,6 +106,10 @@ int lora_setup_cmd(int argc, char **argv)
     }
     uint8_t lora_cr = (uint8_t)(cr - 4);
 
+    /* Set coding rate value*/
+    uint8_t lora_preamble = (uint8_t)(16);
+
+
     /* Configure radio device */
     netdev_t *netdev = &sx127x.netdev;
 
@@ -115,10 +119,6 @@ int lora_setup_cmd(int argc, char **argv)
                         &lora_sf, sizeof(lora_sf));
     netdev->driver->set(netdev, NETOPT_CODING_RATE,
                         &lora_cr, sizeof(lora_cr));
-
-
-    uint8_t lora_preamble = (uint8_t)(16);
-
     netdev->driver->set(netdev, NETOPT_PREAMBLE_LENGTH,
                         &lora_preamble, sizeof(lora_cr));
                         
