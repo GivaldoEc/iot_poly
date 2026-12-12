@@ -60,7 +60,8 @@ int lora_setup_cmd(int argc, char **argv)
         puts("usage: setup "
              "<bandwidth (125, 250, 500)> "
              "<spreading factor (7..12)> "
-             "<code rate (5..8)>");
+             "<code rate (5..8)> "
+             "preamble (fixed): 16 symbols"); // Preamble info
         return -1;
     }
 
@@ -107,6 +108,10 @@ int lora_setup_cmd(int argc, char **argv)
     }
     uint8_t lora_cr = (uint8_t)(cr - 4);
 
+    /* Preamble value*/
+    uint8_t lora_preamble = (uint8_t)(16);
+
+
     /* Configure radio device */
     netdev_t *netdev = &sx127x.netdev;
 
@@ -116,12 +121,8 @@ int lora_setup_cmd(int argc, char **argv)
                         &lora_sf, sizeof(lora_sf));
     netdev->driver->set(netdev, NETOPT_CODING_RATE,
                         &lora_cr, sizeof(lora_cr));
-
-
-    uint8_t lora_preamble = (uint8_t)(16);
-
     netdev->driver->set(netdev, NETOPT_PREAMBLE_LENGTH,
-                        &lora_preamble, sizeof(lora_cr));
+                        &lora_preamble, sizeof(lora_preamble)); // Set preamble value
                         
 
     puts("[Info] setup: configuration set with success");
